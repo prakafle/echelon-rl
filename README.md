@@ -84,7 +84,71 @@ exactly the same demand paths, so comparisons are paired. Reported numbers:
 
 ## Results
 
-RESULTS_PLACEHOLDER
+Run on the MSU HPCC (amd24 CPU nodes, Slurm job arrays) on Dec 2, 2026. 5 seeds per method, 200 test episodes per
+seed and stress test. All tables are in [`results/summary/summary.md`](results/summary/summary.md), with raw values in
+`summary.json`. Training took about 2.5 minutes per PPO seed (3M steps, 2 cores) and 15 minutes per SAC seed (0.5M steps).
+
+### Nominal conditions (the training distribution)
+
+| Method | Profit per episode, mean ± std over seeds | CVaR 5% | Fill rate | Order change (limit 0.20) | Seeds meeting both constraints | Episodes meeting both | ms per decision |
+|---|---|---|---|---|---|---|---|
+| Myopic | 21,539 ± 0 | 16,624 | 0.960 | 0.307 | 0 of 5 | 0% | 0.00 |
+| Base-stock (tuned) | **21,856 ± 10** | 16,748 | 0.964 | 0.191 | 5 of 5 | 52% | 0.03 |
+| MPC-LP (tuned) | 21,469 ± 112 | 16,301 | 0.951 | 0.190 | 0 of 5 | 26% | 2.09 |
+| PPO-Lagrangian | 21,752 ± 47 | 16,242 | 0.967 | 0.081 | 5 of 5 | 81% | 0.07 |
+| SAC-Lagrangian | 21,716 ± 43 | 16,102 | 0.973 | 0.167 | 4 of 5 | 74% | 0.09 |
+| PPO, no constraints | 21,238 ± 237 | 16,711 | 0.919 | 0.199 | 0 of 5 | 15% | 0.07 |
+| PPO, fixed penalty | 21,671 ± 35 | 15,966 | 0.977 | 0.052 | 5 of 5 | 95% | 0.07 |
+
+Paired differences on the same 200 test episodes (profit averaged over seeds, 95% bootstrap interval, Wilcoxon test):
+
+| Comparison | Difference per episode | 95% CI | Episodes won | p |
+|---|---|---|---|---|
+| PPO-Lagrangian minus MPC-LP | +282 | [+246, +318] | 86% | 1e-26 |
+| SAC-Lagrangian minus MPC-LP | +247 | [+210, +284] | 83% | 8e-22 |
+| PPO-Lagrangian minus base-stock | -105 | [-140, -69] | 32% | 1e-8 |
+
+What this shows, in plain terms:
+
+- **The tuned base-stock policy made the most profit**, by about 0.5% over PPO-Lagrangian, and it met both
+  constraints on average. RL did not beat the strongest baseline on profit.
+- **PPO-Lagrangian met both constraints with far calmer supplier orders** (0.08 against 0.19). It also met them in
+  more single episodes (81% against 52%), at a 0.5% profit cost.
+- **Both RL agents beat the rolling-horizon LP** by about 250 to 280 dollars per episode, winning more than 80% of
+  paired episodes. The LP with a point forecast sat right at the constraint limits and missed them slightly on every
+  seed. A stochastic (scenario-based) program would be the fairer optimization baseline and is the next thing to add.
+- **The ablations show the Lagrangian matters.** Without constraint handling PPO falls to a 91.9% fill rate. A fixed
+  penalty meets the constraints but leaves profit on the table, and the right fixed value is not known in advance.
+  The training curves show the learned multipliers rise while a constraint is violated and fall back to zero once
+  it is met.
+
+### Stress tests (nothing retrained or retuned)
+
+Profit per episode, mean over 5 seeds, and the fill rate in brackets.
+
+| Stress test | Base-stock | MPC-LP | PPO-Lagrangian | SAC-Lagrangian |
+|---|---|---|---|---|
+| demand_spike | **23,724** (0.929) | 23,272 (0.911) | 23,571 (0.921) | 23,627 (0.929) |
+| longer_lead_time | **22,035** (0.930) | 21,761 (0.917) | 20,141 ± 2,086 (0.845) | 21,104 ± 1,185 (0.890) |
+| high_noise | 21,306 (0.951) | 20,342 (0.897) | **21,371** (0.945) | 21,315 (0.950) |
+| tight_capacity | **21,445** (0.911) | 21,059 (0.889) | 17,126 ± 819 (0.694) | 19,831 ± 747 (0.827) |
+| demand_level_up | **26,750** (0.947) | 26,359 (0.934) | 26,083 (0.920) | 26,207 (0.931) |
+
+- **Under noisier demand the RL policies held up best.** PPO-Lagrangian beat base-stock by 64 per episode (95% CI
+  [+30, +98], 60% of episodes won). Both RL agents beat the LP in every single episode.
+- **When the physics changed, the learned policies broke down.** With longer lead times or a smaller supplier,
+  PPO-Lagrangian lost 1,900 to 4,300 per episode against base-stock, and its fill rate fell to 85% and 69%. The seeds
+  also disagreed a lot (std up to 2,086). The heuristics compute their order targets from the lead times and
+  capacities, so they adapt automatically. The networks only learned the training values. SAC degraded less than PPO.
+- **No method met the fill-rate constraint under most stress tests.** These conditions are outside what any policy
+  was tuned for, which is the point of the test.
+
+The lesson I take from this is that a constrained RL policy can match a well-tuned heuristic in the setting it was
+trained on, and gives smoother orders. But it is fragile when lead times or capacities change, unless those
+changes are in its training distribution (domain randomization) or its inputs. That is the next experiment.
+
+![Profit, fill rate and order smoothness under every stress test](results/summary/stress_profit.png)
+![Training curves, mean and spread over 5 seeds](results/summary/training_curves.png)
 
 ## Repository layout
 
@@ -107,7 +171,7 @@ results/summary/         committed summary tables and figures; raw runs and eval
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 make lint typecheck test      # ruff, mypy --strict, pytest
-make smoke                    # whole pipeline on tiny budgets, about 3 minutes on a laptop
+make smoke                    # whole pipeline on tiny budgets, a few minutes on a laptop
 make all                      # full study locally (slow for SAC and the LP; use Slurm)
 ```
 
