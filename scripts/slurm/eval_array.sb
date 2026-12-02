@@ -1,0 +1,14 @@
+#!/bin/bash
+# Evaluate one method on every stress test, one array task per seed.
+#   sbatch --export=ALL,METHOD=mpc_lp scripts/slurm/eval_array.sb
+#SBATCH --job-name=echelon-eval
+#SBATCH --array=0-4
+#SBATCH --cpus-per-task=1
+#SBATCH --mem=4G
+#SBATCH --time=01:00:00
+#SBATCH --constraint=amd24
+#SBATCH --output=results/logs/%x_%A_%a.out
+set -eu
+source scripts/slurm/env.sh
+: "${METHOD:?set METHOD=<method name>}"
+python scripts/run_experiment.py evaluate --method "$METHOD" --seed "$SLURM_ARRAY_TASK_ID" ${EXTRA:-}

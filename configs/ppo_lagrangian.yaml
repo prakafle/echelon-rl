@@ -1,0 +1,25 @@
+inherits: env.yaml
+method: ppo_lagrangian
+algo: ppo
+agent:
+  n_envs: 64
+  total_steps: 3000000
+  hidden: 128
+  lr: 0.0003
+  gamma: 0.99
+  gae_lambda: 0.95
+  clip: 0.2
+  epochs: 10
+  minibatch: 1024
+  entropy_coef: 0.0
+  init_log_std: -0.5
+  target_kl: 0.03
+  eval_every: 10
+  eval_episodes: 64
+  ckpt_every: 10
+  lagrange:
+    mode: dual
+    lr: 0.5
+    init: [0.0, 0.0]
+    max_value: 100.0
+    margin: [0.005, 0.01]

@@ -1,0 +1,15 @@
+#!/bin/bash
+# Tune the optimization baselines on training scenarios, one array task per seed (seed = training scenarios).
+#SBATCH --job-name=echelon-tune
+#SBATCH --array=0-4
+#SBATCH --cpus-per-task=16
+#SBATCH --mem=8G
+#SBATCH --time=01:00:00
+#SBATCH --constraint=amd24
+#SBATCH --output=results/logs/%x_%A_%a.out
+set -eu
+source scripts/slurm/env.sh
+export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1  # parallelism comes from worker processes here
+for method in myopic base_stock mpc_lp; do
+    python scripts/run_experiment.py tune --method "$method" --seed "$SLURM_ARRAY_TASK_ID" ${EXTRA:-}
+done

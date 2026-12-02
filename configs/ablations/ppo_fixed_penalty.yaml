@@ -1,0 +1,5 @@
+# Ablation: same PPO with a fixed, hand-set penalty instead of learned multipliers.
+inherits: ../ppo_lagrangian.yaml
+method: ppo_fixed_penalty
+agent:
+  lagrange: {mode: fixed, init: [1.0, 1.0]}

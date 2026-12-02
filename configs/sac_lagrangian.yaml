@@ -1,0 +1,24 @@
+inherits: env.yaml
+method: sac_lagrangian
+algo: sac
+agent:
+  n_envs: 16
+  total_steps: 500000
+  warmup_steps: 20000
+  buffer_size: 500000
+  batch_size: 256
+  updates_per_vec_step: 4
+  hidden: 256
+  lr: 0.0003
+  gamma: 0.99
+  tau: 0.005
+  init_alpha: 0.1
+  eval_every: 20
+  eval_episodes: 64
+  ckpt_every: 20
+  lagrange:
+    mode: dual
+    lr: 0.5
+    init: [0.0, 0.0]
+    max_value: 100.0
+    margin: [0.005, 0.01]

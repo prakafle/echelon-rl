@@ -1,0 +1,17 @@
+#!/bin/bash
+# Multi-seed training sweep: one array task per seed.
+#   sbatch --export=ALL,CONFIG=configs/ppo_lagrangian.yaml scripts/slurm/train_array.sb
+#   sbatch --array=0-9 --export=ALL,CONFIG=configs/sac_lagrangian.yaml scripts/slurm/train_array.sb
+#SBATCH --job-name=echelon-train
+#SBATCH --array=0-4
+#SBATCH --cpus-per-task=2
+#SBATCH --mem=6G
+#SBATCH --time=02:00:00
+#SBATCH --constraint=amd24
+#SBATCH --requeue
+#SBATCH --signal=B:USR1@180
+#SBATCH --output=results/logs/%x_%A_%a.out
+set -u
+source scripts/slurm/env.sh
+: "${CONFIG:?set CONFIG=configs/<file>.yaml}"
+run_preemptible python scripts/run_experiment.py train --config "$CONFIG" --seed "$SLURM_ARRAY_TASK_ID" ${EXTRA:-}

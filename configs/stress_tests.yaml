@@ -1,0 +1,19 @@
+# Out-of-distribution stress tests. Every policy is trained or tuned on the nominal environment only.
+nominal:
+  description: Training distribution.
+  overrides: {}
+demand_spike:
+  description: Random 5-day demand surges at 1.8 times the usual level (about 3% chance per day of a new surge).
+  overrides: {spike_prob: 0.03, spike_multiplier: 1.8, spike_length: 5}
+longer_lead_time:
+  description: Supplier lead time 4 to 6 days and store lead time 2 to 3 days.
+  overrides: {supplier_lead_time: 6, store_lead_time: 3}
+high_noise:
+  description: Much noisier daily demand (negative binomial dispersion 10 to 3).
+  overrides: {dispersion: 3.0}
+tight_capacity:
+  description: Supplier capacity 90 to 60 units a day and DC capacity 400 to 250 units.
+  overrides: {supplier_capacity: 60.0, dc_capacity: 250.0}
+demand_level_up:
+  description: Every regime 25% busier than in training (0.7, 1.0, 1.5 to 0.875, 1.25, 1.875).
+  overrides: {regime_multipliers: [0.875, 1.25, 1.875]}

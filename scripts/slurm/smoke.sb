@@ -1,0 +1,12 @@
+#!/bin/bash
+# Whole pipeline on tiny budgets plus the unit tests. Run this first on a new cluster or environment.
+#SBATCH --job-name=echelon-smoke
+#SBATCH --cpus-per-task=4
+#SBATCH --mem=4G
+#SBATCH --time=00:20:00
+#SBATCH --constraint=amd24
+#SBATCH --output=results/logs/%x_%j.out
+set -eu
+source scripts/slurm/env.sh
+python -m pytest -q tests
+python scripts/run_experiment.py smoke

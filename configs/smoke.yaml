@@ -1,0 +1,21 @@
+# Applied on top of any config with --smoke-test: tiny budgets so every path runs in seconds.
+agent:
+  total_steps: 12000
+  n_envs: 8
+  eval_every: 2
+  eval_episodes: 8
+  ckpt_every: 2
+  warmup_steps: 3000
+  updates_per_vec_step: 1
+  buffer_size: 20000
+  minibatch: 256
+evaluation:
+  test_episodes: 8
+  latency_decisions: 30
+tuning:
+  base_stock:
+    episodes: 8
+    grid: {z_store: [1.0, 2.0], z_dc: [1.0, 2.0], omega: [1.0, 0.3]}
+  mpc_lp:
+    episodes: 2
+    grid: {kappa: [0.2], eta: [1.0], window: [7]}

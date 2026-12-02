@@ -1,0 +1,5 @@
+# Ablation: same PPO, constraints ignored during training (lambda = 0). Shows what the Lagrangian buys.
+inherits: ../ppo_lagrangian.yaml
+method: ppo_unconstrained
+agent:
+  lagrange: {mode: "off"}
