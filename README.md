@@ -51,7 +51,7 @@ The problem is max_pi E[sum_t r_t] subject to J_ck(pi) <= d_k. The agents use ga
 | Method | Type | What it does |
 |---|---|---|
 | Myopic | heuristic | Orders yesterday's total demand and ships each store what it sold yesterday. |
-| Base-stock (tuned) | heuristic | Echelon base-stock with a demand-level forecast, safety factors (z_store, z_dc) and order smoothing omega. Grid of 216 settings. |
+| Base-stock (tuned) | heuristic | Echelon base-stock with a demand-level forecast, safety factors (z_store, z_dc) and order smoothing omega. Grid of 448 settings. |
 | MPC-LP (tuned) | optimization | Rolling 14-day linear program solved each day with HiGHS. It uses a point forecast inflated by kappa and builds the fill-rate and smoothness budgets in as constraints with penalized slack. It applies the first day and solves again. kappa and the budget share eta are tuned. |
 | PPO-Lagrangian | on-policy RL | Gaussian policy, GAE(0.95) for the reward and for each cost, separate value heads. Advantage (A_r - sum lambda_k A_ck)/(1 + sum lambda_k). Projected dual ascent on lambda. |
 | SAC-Lagrangian | off-policy RL | Tanh-Gaussian actor, twin reward critics and a cost critic with target networks, automatic entropy temperature, the same dual ascent. |
