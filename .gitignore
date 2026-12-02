@@ -10,3 +10,4 @@ results/smoke/
 results/logs/
 *.egg-info/
 .DS_Store
+results/baselines/
